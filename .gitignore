@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.dev
+.env.prod
+*.log
+.DS_Store
+uploads/
+screenshots/
+snapshots/
+*.json.backup
+serviceAccountKey.json
+config/serviceAccountKey.json

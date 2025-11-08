@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wiilloo Admin - Gestion des Épreuves</title>
+    
+    <!-- CSS Moderne Futuriste -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    
+    <!-- Icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Container principal -->
+    <div id="app" class="app-container">
+        <!-- Header -->
+        <header id="header" class="app-header"></header>
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="app-sidebar"></aside>
+        
+        <!-- Contenu principal -->
+        <main id="main-content" class="app-main">
+            <div id="page-content" class="page-content">
+                <!-- Le contenu des pages sera injecté ici -->
+            </div>
+        </main>
+        
+        <!-- Modales -->
+        <div id="modal-container" class="modal-container"></div>
+        
+        <!-- Notifications -->
+        <div id="notifications" class="notifications-container"></div>
+    </div>
+
+    <!-- Scripts Modernes -->
+    <script src="js/config/api.config.js"></script>
+    <script src="js/utils/dom.utils.js"></script>
+    <script src="js/utils/format.utils.js"></script>
+    <script src="js/services/api.service.js"></script>
+    <script src="js/services/epreuve.service.js"></script>
+    <script src="js/services/correction.service.js"></script>
+    <script src="js/services/notification.service.js"></script>
+    <script src="js/components/header.modern.js"></script>
+    <script src="js/components/sidebar.modern.js"></script>
+    <script src="js/components/modal.modern.js"></script>
+    <script src="js/pages/dashboard.modern.js"></script>
+    <script src="js/pages/epreuves.modern.js"></script>
+    <script src="js/pages/corrections.modern.js"></script>
+    <script src="js/app.modern.js"></script>
+</body>
+</html>
