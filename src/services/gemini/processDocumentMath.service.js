@@ -1,4 +1,5 @@
 const { getGeminiModel, getGeminiVisionModel } = require('./gemini.config');
+const { retryWithBackoff } = require('./retryHelper');
 const fs = require('fs');
 const path = require('path');
 
@@ -140,8 +141,11 @@ const processDocumentWithMath = async (filePath, mimeType, userQuery, conversati
       parts = [prompt];
     }
     
-    // Generate content
-    const result = await model.generateContent(parts);
+    // Generate content with retry logic
+    const result = await retryWithBackoff(async () => {
+      return await model.generateContent(parts);
+    }, 3, 1000); // 3 retries, 1s base delay
+    
     const response = await result.response;
     const generatedResponse = response.text();
     

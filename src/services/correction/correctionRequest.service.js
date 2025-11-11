@@ -1,5 +1,5 @@
-const { db, collections } = require('../../config/firebase.config');
-const { admin } = require('../../config/firebase.config');
+const { db, collections } = require("../../config/firebase.config");
+const { admin } = require("../../config/firebase.config");
 
 /**
  * Service pour créer une demande de correction
@@ -8,25 +8,25 @@ const { admin } = require('../../config/firebase.config');
  */
 exports.createCorrectionRequest = async (requestData) => {
   try {
-    console.log('=== DÉBUT createCorrectionRequest ===');
+    console.log("=== DÉBUT createCorrectionRequest ===");
 
     // Validation des données obligatoires
     if (!requestData.title || !requestData.userId) {
       return {
         success: false,
-        message: 'Données obligatoires manquantes: title, userId',
+        message: "Données obligatoires manquantes: title, userId",
       };
     }
 
     const timestamp = admin.firestore.FieldValue.serverTimestamp();
-    
+
     // Préparer les données de la demande
     const newRequest = {
       title: requestData.title,
-      description: requestData.description || '',
+      description: requestData.description || "",
       dueDate: requestData.dueDate || null,
-      priority: requestData.priority || 'Medium', // Low, Medium, High
-      quality: requestData.quality || 'minimal', // minimal, standard, premium
+      priority: requestData.priority || "Medium", // Low, Medium, High
+      quality: requestData.quality || "minimal", // minimal, standard, premium
       files: requestData.files || [], // Tableau de fichiers uploadés
       userId: requestData.userId,
       paymentMethod: requestData.paymentMethod,
@@ -35,14 +35,14 @@ exports.createCorrectionRequest = async (requestData) => {
       cardInfo: requestData.cardInfo || null,
       transactionId: requestData.transactionId || null,
       amount: requestData.amount || 0,
-      status: 'pending', // pending, processing, completed, cancelled
-      paymentStatus: 'pending', // pending, completed, failed
+      status: "pending", // pending, processing, completed, cancelled
+      paymentStatus: "pending", // pending, completed, failed
       createdAt: timestamp,
       updatedAt: timestamp,
     };
 
     // Créer la demande dans Firestore
-    const docRef = await db.collection('correctionRequests').add(newRequest);
+    const docRef = await db.collection("correctionRequests").add(newRequest);
 
     console.log(`✅ Demande de correction créée avec l'ID: ${docRef.id}`);
 
@@ -50,20 +50,22 @@ exports.createCorrectionRequest = async (requestData) => {
     const createdDoc = await docRef.get();
     const createdRequest = { id: docRef.id, ...createdDoc.data() };
 
-    console.log('=== FIN createCorrectionRequest ===');
+    console.log("=== FIN createCorrectionRequest ===");
 
     return {
       success: true,
-      message: 'Demande de correction créée avec succès',
+      message: "Demande de correction créée avec succès",
       data: createdRequest,
       requestId: docRef.id,
     };
   } catch (error) {
-    console.error('❌ Erreur dans createCorrectionRequest:', error);
-    console.log('=== FIN createCorrectionRequest (avec erreur) ===');
+    console.error("❌ Erreur dans createCorrectionRequest:", error);
+    console.log("=== FIN createCorrectionRequest (avec erreur) ===");
     return {
       success: false,
-      message: error.message || 'Une erreur est survenue lors de la création de la demande',
+      message:
+        error.message ||
+        "Une erreur est survenue lors de la création de la demande",
     };
   }
 };
@@ -77,25 +79,28 @@ exports.createCorrectionRequest = async (requestData) => {
 exports.updateCorrectionRequestStatus = async (requestId, updateData) => {
   try {
     const timestamp = admin.firestore.FieldValue.serverTimestamp();
-    
+
     const updateFields = {
       ...updateData,
       updatedAt: timestamp,
     };
 
-    await db.collection('correctionRequests').doc(requestId).update(updateFields);
+    await db
+      .collection("correctionRequests")
+      .doc(requestId)
+      .update(updateFields);
 
     console.log(`✅ Demande ${requestId} mise à jour:`, updateData);
 
     return {
       success: true,
-      message: 'Demande mise à jour avec succès',
+      message: "Demande mise à jour avec succès",
     };
   } catch (error) {
-    console.error('❌ Erreur mise à jour demande:', error);
+    console.error("❌ Erreur mise à jour demande:", error);
     return {
       success: false,
-      message: 'Erreur lors de la mise à jour de la demande',
+      message: "Erreur lors de la mise à jour de la demande",
       error: error.message,
     };
   }
@@ -108,12 +113,12 @@ exports.updateCorrectionRequestStatus = async (requestId, updateData) => {
  */
 exports.getCorrectionRequestById = async (requestId) => {
   try {
-    const doc = await db.collection('correctionRequests').doc(requestId).get();
+    const doc = await db.collection("correctionRequests").doc(requestId).get();
 
     if (!doc.exists) {
       return {
         success: false,
-        message: 'Demande de correction non trouvée',
+        message: "Demande de correction non trouvée",
       };
     }
 
@@ -122,10 +127,10 @@ exports.getCorrectionRequestById = async (requestId) => {
       data: { id: doc.id, ...doc.data() },
     };
   } catch (error) {
-    console.error('❌ Erreur récupération demande:', error);
+    console.error("❌ Erreur récupération demande:", error);
     return {
       success: false,
-      message: 'Erreur lors de la récupération de la demande',
+      message: "Erreur lors de la récupération de la demande",
       error: error.message,
     };
   }

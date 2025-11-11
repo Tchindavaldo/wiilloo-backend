@@ -31,4 +31,7 @@ router.post('/payment', correctionController.processPayment);
 // POST /api/corrections/request - Créer une demande de correction
 router.post('/request', correctionController.createCorrectionRequest);
 
+// POST /api/corrections/payment-and-request - Endpoint combiné: Paiement + Création demande
+router.post('/payment-and-request', correctionController.paymentAndRequest);
+
 module.exports = router;

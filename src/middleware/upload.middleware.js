@@ -59,6 +59,9 @@ const fileFilter = (req, file, cb) => {
     
     // Texte plain
     'text/plain',
+    
+    // Octet-stream (fallback pour fichiers dont le mimetype n'est pas détecté correctement)
+    'application/octet-stream',
   ];
 
   if (allowedMimes.includes(file.mimetype)) {

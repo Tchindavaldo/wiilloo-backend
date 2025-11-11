@@ -33,13 +33,7 @@ module.exports = async (req, res) => {
       });
     }
 
-    // Validation des fichiers
-    if (!files || files.length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Au moins un fichier est requis',
-      });
-    }
+    // Les fichiers peuvent être vides initialement (seront uploadés après paiement)
 
     // Retourner immédiatement la réponse au client
     res.status(202).json({

@@ -52,22 +52,25 @@ module.exports = async (req, res) => {
 
     const result = await getEpreuvesService(options);
 
-    if (!result.success) {
-      return res.status(400).json(result);
-    }
-
+    // Même en cas d'erreur (ex: index manquant), renvoyer un succès avec tableau vide
     const response = {
       success: true,
-      items: result.items,
-      pagination: result.pagination,
+      items: result.items || [],
+      pagination: result.pagination || {
+        cursor: options.cursor,
+        nextCursor: null,
+        limit: options.limit,
+        hasMore: false,
+        totalAvailable: 0,
+      },
       lastDoc: result.lastDoc ? {
         id: result.lastDoc.id,
         lastDocId: result.lastDoc.id,
         lastDocData: JSON.stringify(result.lastDoc.data),
       } : null,
-      // Utiliser directement nextPageParams du service pour conserver le paginationState
       nextPageParams: result.nextPageParams || null,
       source: result.source || 'firebase',
+      message: result.success ? result.message : 'Aucune épreuve disponible',
     };
 
     return res.status(200).json(response);

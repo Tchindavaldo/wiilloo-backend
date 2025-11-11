@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const uploadController = require('../controllers/upload');
+const uploadTempController = require('../controllers/upload/uploadTempFile.controller');
 const { upload, handleUploadError } = require('../middleware/upload.middleware');
 
 /**
@@ -16,8 +17,11 @@ router.post(
   uploadController.uploadFile
 );
 
-// POST /api/upload/temp - Upload temporaire pour preview (sans paramètres obligatoires)
-router.post('/temp', upload.single('file'), async (req, res) => {
+// POST /api/upload/temp - Upload temporaire pour demandes de correction
+router.post('/temp', upload.single('file'), handleUploadError, uploadTempController.uploadTempFile);
+
+// POST /api/upload/temp-old - Ancienne route temporaire (à supprimer plus tard)
+router.post('/temp-old', upload.single('file'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({

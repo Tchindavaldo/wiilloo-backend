@@ -11,6 +11,7 @@ const deleteCorrection = require('./deleteCorrection.controller');
 const archiveCorrection = require('./archiveCorrection.controller');
 const processPayment = require('./payment.controller');
 const createCorrectionRequest = require('./correctionRequest.controller');
+const paymentAndRequest = require('./paymentAndRequest.controller');
 
 module.exports = {
   getCorrections,
@@ -21,4 +22,5 @@ module.exports = {
   archiveCorrection,
   processPayment,
   createCorrectionRequest,
+  paymentAndRequest,
 };

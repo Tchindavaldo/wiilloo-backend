@@ -1,6 +1,10 @@
 const { google } = require("googleapis");
 const fs = require("fs").promises;
+const { patchHttpsForIPv4, getGoogleApiConfig } = require("../../config/google-auth-config");
 require("dotenv").config();
+
+// Patcher HTTPS pour forcer IPv4 et augmenter timeout
+patchHttpsForIPv4();
 
 /**
  * Service pour uploader des fichiers vers Google Drive
@@ -11,14 +15,20 @@ class GoogleDriveUploadService {
     this.oauth2Client = new google.auth.OAuth2(
       process.env.GOOGLE_DRIVE_CLIENT_ID,
       process.env.GOOGLE_DRIVE_CLIENT_SECRET,
-      "http://localhost"
+      "urn:ietf:wg:oauth:2.0:oob"
     );
 
     this.oauth2Client.setCredentials({
       refresh_token: process.env.GOOGLE_DRIVE_REFRESH_TOKEN,
     });
 
-    this.drive = google.drive({ version: "v3", auth: this.oauth2Client });
+    // Configuration avec timeout augmenté pour connexion lente
+    const apiConfig = getGoogleApiConfig();
+    this.drive = google.drive({ 
+      version: "v3", 
+      auth: this.oauth2Client,
+      ...apiConfig
+    });
     this.rootFolderId =
       process.env.GOOGLE_DRIVE_FOLDER_ID || "1AY8yJ2C0w3nMsn2-LV455lnXHdJeSbwJ";
   }
@@ -54,6 +64,52 @@ class GoogleDriveUploadService {
       return folder.data.id;
     } catch (error) {
       console.error(`❌ Erreur création dossier ${folderName}:`, error.message);
+      throw error;
+    }
+  }
+
+  /**
+   * Créer la hiérarchie pour les demandes de correction
+   * API/WIILLOO/IMAGES/correction_request/date_request/user_id
+   * @param {string} dateRequest - Date de la demande (format: YYYY-MM-DD_HH-mm)
+   * @param {string} userId - ID de l'utilisateur
+   * @returns {Promise<string>} - ID du dossier final
+   */
+  async createCorrectionRequestFolderHierarchy(dateRequest, userId) {
+    try {
+      console.log(`📁 Création hiérarchie demande de correction: ${dateRequest}/${userId}`);
+
+      // 1. API (à la racine du Drive)
+      const apiFolderId = await this.createOrGetFolder("API", this.rootFolderId);
+
+      // 2. WIILLOO
+      const wiillooFolderId = await this.createOrGetFolder("WIILLOO", apiFolderId);
+
+      // 3. IMAGES
+      const imagesFolderId = await this.createOrGetFolder("IMAGES", wiillooFolderId);
+
+      // 4. correction_request
+      const correctionRequestFolderId = await this.createOrGetFolder(
+        "correction_request",
+        imagesFolderId
+      );
+
+      // 5. date_request
+      const dateRequestFolderId = await this.createOrGetFolder(
+        dateRequest,
+        correctionRequestFolderId
+      );
+
+      // 6. user_id
+      const userFolderId = await this.createOrGetFolder(
+        userId,
+        dateRequestFolderId
+      );
+
+      console.log(`✅ Hiérarchie: API/WIILLOO/IMAGES/correction_request/${dateRequest}/${userId}`);
+      return userFolderId;
+    } catch (error) {
+      console.error("❌ Erreur création hiérarchie demande:", error.message);
       throw error;
     }
   }
@@ -306,6 +362,73 @@ class GoogleDriveUploadService {
       };
     } catch (error) {
       console.error("❌ Erreur upload buffer:", error.message);
+      throw error;
+    }
+  }
+
+  /**
+   * Uploader un fichier pour une demande de correction
+   * @param {string} filePath - Chemin du fichier local
+   * @param {string} fileName - Nom du fichier
+   * @param {string} dateRequest - Date de la demande (format: YYYY-MM-DD_HH-mm)
+   * @param {string} userId - ID de l'utilisateur
+   * @param {string} mimeType - Type MIME du fichier
+   * @returns {Promise<Object>} - Informations du fichier uploadé
+   */
+  async uploadCorrectionRequestFile(filePath, fileName, dateRequest, userId, mimeType = "application/pdf") {
+    try {
+      console.log(`📤 Upload demande de correction: ${fileName} pour ${dateRequest}/${userId}`);
+
+      // Créer la hiérarchie de dossiers
+      const targetFolderId = await this.createCorrectionRequestFolderHierarchy(dateRequest, userId);
+
+      // Lire le fichier
+      const fileBuffer = await fs.readFile(filePath);
+
+      // Métadonnées du fichier
+      const fileMetadata = {
+        name: fileName,
+        parents: [targetFolderId],
+      };
+
+      const media = {
+        mimeType: mimeType,
+        body: require("stream").Readable.from(fileBuffer),
+      };
+
+      // Upload du fichier
+      const file = await this.drive.files.create({
+        requestBody: fileMetadata,
+        media: media,
+        fields: "id, name, webViewLink, webContentLink, size, mimeType, createdTime",
+      });
+
+      // Rendre le fichier public
+      await this.drive.permissions.create({
+        fileId: file.data.id,
+        requestBody: {
+          role: "reader",
+          type: "anyone",
+        },
+      });
+
+      console.log(`✅ Fichier uploadé: ${file.data.name} (ID: ${file.data.id})`);
+
+      const fileUrl = `https://drive.google.com/file/d/${file.data.id}/view`;
+      const downloadUrl = `https://drive.google.com/uc?export=download&id=${file.data.id}`;
+
+      return {
+        success: true,
+        fileId: file.data.id,
+        fileName: file.data.name,
+        fileUrl: fileUrl,
+        downloadUrl: downloadUrl,
+        size: file.data.size,
+        mimeType: file.data.mimeType,
+        createdTime: file.data.createdTime,
+      };
+    } catch (error) {
+      console.error("❌ Erreur upload demande de correction:", error.message);
       throw error;
     }
   }

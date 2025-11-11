@@ -9,6 +9,7 @@ const epreuveRouter = require("./routes/epreuve.routes");
 const correctionRouter = require("./routes/correction.routes");
 const uploadRouter = require("./routes/upload.routes");
 const geminiRouter = require("./routes/gemini.routes");
+const userRouter = require("./routes/user.routes");
 
 // Configuration de l'application Express
 const app = express();
@@ -44,6 +45,7 @@ app.use("/api/epreuves", epreuveRouter);
 app.use("/api/corrections", correctionRouter);
 app.use("/api/upload", uploadRouter);
 app.use("/api/gemini", geminiRouter);
+app.use("/api/users", userRouter);
 
 // Route racine pour vérifier que le serveur fonctionne
 app.get("/", (req, res) => {
